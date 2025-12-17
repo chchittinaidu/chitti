@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Percentage & Grade Calculator</title>
+  <style>
+    body{font-family:Segoe UI,Arial,sans-serif;max-width:760px;margin:36px auto;padding:0 16px;color:#111}
+    h1{font-size:1.5rem}
+    label{display:inline-block;margin:8px 0}
+    input[type=number]{width:90px;padding:6px;margin-left:8px}
+    .mark{width:120px}
+    button{margin-top:12px;padding:8px 12px}
+    #result{margin-top:18px;padding:12px;background:#f6f9ff;border:1px solid #e1e9ff;border-radius:6px}
+  </style>
+</head>
+<body>
+  <h1>Percentage & Grade Calculator</h1>
+
+  <div>
+    <label for="numSubjects">Number of subjects:</label>
+    <input id="numSubjects" type="number" min="1" value="3" />
+    <button id="create">Create fields</button>
+  </div>
+
+  <form id="marksForm" style="display:none;margin-top:12px"></form>
+
+  <div id="result" aria-live="polite"></div>
+
+  <script>
+    const createBtn = document.getElementById('create');
+    const numInput = document.getElementById('numSubjects');
+    const form = document.getElementById('marksForm');
+
+    createBtn.addEventListener('click', () => {
+      const n = parseInt(numInput.value, 10) || 0;
+      form.innerHTML = '';
+      if (n <= 0) { alert('Please enter a positive number of subjects.'); return; }
+
+      for (let i = 1; i <= n; i++) {
+        const wrapper = document.createElement('div');
+        wrapper.style.margin = '6px 0';
+        wrapper.innerHTML = `<label>Subject ${i}: <input class="mark" type="number" min="0" max="100" value="0" required></label>`;
+        form.appendChild(wrapper);
+      }
+
+      const calcBtn = document.createElement('button');
+      calcBtn.type = 'button';
+      calcBtn.textContent = 'Calculate';
+      calcBtn.addEventListener('click', calculate);
+      form.appendChild(calcBtn);
+      form.style.display = 'block';
+      document.getElementById('result').textContent = '';
+    });
+
+    function calculate() {
+      const marksEls = Array.from(document.querySelectorAll('.mark'));
+      const marks = marksEls.map(e => Number(e.value));
+      if (marks.some(m => Number.isNaN(m) || m < 0 || m > 100)) {
+        alert('Enter valid marks between 0 and 100 for all subjects.');
+        return;
+      }
+      const total = marks.reduce((a, b) => a + b, 0);
+      const maxTotal = marks.length * 100;
+      const percentage = (total / maxTotal) * 100;
+      const grade = getGrade(percentage);
+
+      document.getElementById('result').innerHTML =
+        `<strong>Total:</strong> ${total}/${maxTotal}<br>` +
+        `<strong>Percentage:</strong> ${percentage.toFixed(2)}%<br>` +
+        `<strong>Grade:</strong> ${grade}`;
+    }
+
+    function getGrade(p) {
+      if (p >= 90) return 'A+';
+      if (p >= 80) return 'A';
+      if (p >= 70) return 'B';
+      if (p >= 60) return 'C';
+      if (p >= 50) return 'D';
+      return 'F';
+    }
+  </script>
+</body>
+</html>
